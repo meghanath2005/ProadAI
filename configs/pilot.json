@@ -1,0 +1,13 @@
+{
+  "metadata_prefix_mib": 32,
+  "reviews_prefix_mib": 64,
+  "max_reviews_scanned": 250000,
+  "sample_reviews": 10000,
+  "snapshots_every_days": 7,
+  "min_history_reviews": 10,
+  "min_future_reviews": 5,
+  "label_horizon_days": 30,
+  "rating_drop": 0.4,
+  "negative_share": 0.30,
+  "seed": 42
+}

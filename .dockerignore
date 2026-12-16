@@ -1,0 +1,10 @@
+.git
+.deps
+.runtime
+.venv
+data
+models
+evaluation
+__pycache__
+.env
+.streamlit/secrets.toml

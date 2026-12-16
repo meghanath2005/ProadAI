@@ -1,0 +1,15 @@
+.venv/
+.deps/
+.runtime/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+data/raw/*
+data/processed/*
+models/*
+evaluation/runs/
+evaluation/tracking/
+mlruns/
+.streamlit/secrets.toml

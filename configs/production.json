@@ -1,0 +1,19 @@
+{
+  "sample_reviews": 150000,
+  "cohort_products": 650,
+  "cohort_min_catalog_ratings": 150,
+  "max_reviews_scanned": null,
+  "snapshots_every_days": 7,
+  "min_history_reviews": 10,
+  "min_future_reviews": 5,
+  "label_horizon_days": 30,
+  "rating_drop": 0.4,
+  "negative_share": 0.30,
+  "seed": 42,
+  "risk_threshold": 0.50,
+  "medium_risk_threshold": 0.25,
+  "absa_checkpoint": "yangheng/deberta-v3-base-absa-v1.1",
+  "embedding_checkpoint": "sentence-transformers/all-MiniLM-L6-v2",
+  "transformer_batch_size": 64,
+  "topic_count": 12
+}

@@ -1,0 +1,25 @@
+{
+  "run": "blueprint-validated",
+  "provider": "ollama:qwen3.5:4b",
+  "protocol": "One reviewer reads the recommendation, its rationale, and supporting excerpts. Faithfulness requires all material rationale claims to be supported. Relevance requires an action suitable for the cited product feature and the direction of feedback. Product IDs were fixed before generation.",
+  "products": {
+    "B07S1582YY": [
+      {"index": 0, "faithful": true, "relevant": true},
+      {"index": 1, "faithful": true, "relevant": true},
+      {"index": 2, "faithful": false, "relevant": true, "reason": "The review describes a warning and the phone display. It does not establish actual battery charge."},
+      {"index": 3, "faithful": true, "relevant": true},
+      {"index": 4, "faithful": true, "relevant": true}
+    ],
+    "B09DB8XK9Y": [
+      {"index": 0, "faithful": true, "relevant": true},
+      {"index": 1, "faithful": true, "relevant": true},
+      {"index": 2, "faithful": false, "relevant": true, "reason": "The wearer confirmed a good fit without specifying their ear canal size."},
+      {"index": 3, "faithful": true, "relevant": true}
+    ],
+    "B0BL78QGLK": [
+      {"index": 0, "faithful": true, "relevant": true},
+      {"index": 1, "faithful": false, "relevant": false, "reason": "The source praises masking snoring. The generated rationale reverses that claim."}
+    ]
+  },
+  "summary": {"reports": 3, "recommendations": 11, "matching_citations": 13, "citations": 13, "faithful": 8, "relevant": 10}
+}

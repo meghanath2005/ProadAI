@@ -1,0 +1,419 @@
+[
+  {
+    "review_id": "381de529cb8cc73145e8f6f1762c5f5206f19fba306ec96283b03cf24ef08b90",
+    "parent_asin": "B000OYHMRG",
+    "labels": [
+      [
+        "microphone",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "8691f07a91dd9c90eddb24cd67a23d3b8f54e625685faa512527f96802ecb093",
+    "parent_asin": "B009EDQKLM",
+    "labels": [
+      [
+        "comfort",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "7174ebd951be578545224cd8d836f7ce6e64ded9c5ce9deefeeb5dd4dfeb8655",
+    "parent_asin": "B07S1582YY",
+    "labels": [
+      [
+        "sound_quality",
+        "positive"
+      ],
+      [
+        "connectivity",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "b627d0342ced4237a9c27a8fb1e405341f788b5704a8e43379aea5f8efb80fee",
+    "parent_asin": "B0BDMMJR8Y",
+    "labels": [
+      [
+        "sound_quality",
+        "positive"
+      ],
+      [
+        "noise_cancellation",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "95806e12ea80a668e350fd4547c4e65382909a648798841342f2940eb683faf8",
+    "parent_asin": "B01H3EEOD4",
+    "labels": [
+      [
+        "sound_quality",
+        "positive"
+      ],
+      [
+        "bass",
+        "positive"
+      ],
+      [
+        "comfort",
+        "positive"
+      ],
+      [
+        "microphone",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "cfa3f40ec8531ca8978955153511404735a9cedfbbdc8f33c0f87df402e857a5",
+    "parent_asin": "B09WTY86N6",
+    "labels": [
+      [
+        "design",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "03c9b56dc9aa32fbb3daf36739bdc4aa74beb0402fa15955567f5c49d0f300e6",
+    "parent_asin": "B08NDSTXZ3",
+    "labels": [
+      [
+        "comfort",
+        "positive"
+      ],
+      [
+        "sound_quality",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "29dc5210550aa75be17b82f9cadef915bd8cd07337b94d04304ed2718375319f",
+    "parent_asin": "B08NDSTXZ3",
+    "labels": []
+  },
+  {
+    "review_id": "7c1b767901295eb8c6a717bede2a7e8bfb7212cc506f587297321cb7f5288038",
+    "parent_asin": "B09WTY86N6",
+    "labels": [
+      [
+        "design",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "1df4f4b2c4f0cb543971fe31be77c5dd7d4c2d23e1a0917536be4a22682ffcf9",
+    "parent_asin": "B07Q39HCK1",
+    "labels": []
+  },
+  {
+    "review_id": "9f8244faff7965da2a6b99e3fd07bc1d9a25b086c2a28da8aaf327182a6822ce",
+    "parent_asin": "B09WTY86N6",
+    "labels": [
+      [
+        "build_quality",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "fa0863246b0daea410172f865e462d34840e1c0475e144802c9e59765c91864e",
+    "parent_asin": "B08YP4H8HS",
+    "labels": [
+      [
+        "comfort",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "9867a77990675309d6da2b7c266cd3a857f0acddc82611c787a9a4b9d5a3eac9",
+    "parent_asin": "B07PXH5F7G",
+    "labels": [
+      [
+        "sound_quality",
+        "positive"
+      ],
+      [
+        "bass",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "c2d671430701c94bf0c81b0d7189599afc7c881c641344914225c6112c3c77a0",
+    "parent_asin": "B08466L7BV",
+    "labels": []
+  },
+  {
+    "review_id": "5f915831295e2aa4823bf935a97ae5daed92addb5f6135b4c9f2919d55c4bd6e",
+    "parent_asin": "B074G3WRLX",
+    "labels": []
+  },
+  {
+    "review_id": "689564464b8ab4aecb499a1b214aef421c014e0177b1dbd2d6dba72bb3b7012c",
+    "parent_asin": "B089D1ZPT3",
+    "labels": []
+  },
+  {
+    "review_id": "849ad7814c8173dbcd04483991682271be6e866a30e94735f2c14da68b1cdc7b",
+    "parent_asin": "B098KC5G1P",
+    "labels": []
+  },
+  {
+    "review_id": "4ea5926514e8b921d3bb4dbbf05b947f982d170fca13294fe606901518e96050",
+    "parent_asin": "B07WF9SLQP",
+    "labels": [
+      [
+        "sound_quality",
+        "positive"
+      ],
+      [
+        "price",
+        "positive"
+      ],
+      [
+        "battery_life",
+        "positive"
+      ],
+      [
+        "comfort",
+        "positive"
+      ],
+      [
+        "design",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "ccd3a67d43d7e97181fad06156809961ecfa813ebdb817a475a42456998588e1",
+    "parent_asin": "B0BL78QGLK",
+    "labels": [
+      [
+        "comfort",
+        "positive"
+      ],
+      [
+        "design",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "4f96bb87e59dfe310eda01046ac3df0553faf3d24be920936bd1887e92c0cd25",
+    "parent_asin": "B09WTY86N6",
+    "labels": [
+      [
+        "design",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "33581c528cabd2107b631be71497255596c1fcc5ef0b0dde2970c0f9a2cfc2dd",
+    "parent_asin": "B07ZT98CRP",
+    "labels": [
+      [
+        "connectivity",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "a196e77f671dcaf720e6cf62984265614b957bb3b32f90b044a9424a5a200a4a",
+    "parent_asin": "B01K1W9S90",
+    "labels": [
+      [
+        "comfort",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "753d1c1f584783a683908c640b8d54071e9c3496532fba3ee9decda8e0d52592",
+    "parent_asin": "B09DB8XK9Y",
+    "labels": [
+      [
+        "comfort",
+        "positive"
+      ],
+      [
+        "bass",
+        "positive"
+      ],
+      [
+        "microphone",
+        "positive"
+      ],
+      [
+        "charging",
+        "positive"
+      ],
+      [
+        "battery_life",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "e1638ec38ec511ac18b6070af278a39e16300146293233dc4ca533e68f713f3e",
+    "parent_asin": "B0B37WTM91",
+    "labels": [
+      [
+        "sound_quality",
+        "negative"
+      ],
+      [
+        "comfort",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "8aad2292e1dfd1b722085dbb6f9929d073b43aee66b18515dcaee7671c3940ba",
+    "parent_asin": "B0BLCGPBDM",
+    "labels": [
+      [
+        "noise_cancellation",
+        "positive"
+      ],
+      [
+        "sound_quality",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "bd734308a0ae46c0b881be9199dfc7ad9511df51b1c826a9f7bec5d7c732b562",
+    "parent_asin": "B0BWM2ZWQP",
+    "labels": []
+  },
+  {
+    "review_id": "06f064913ab0e1f5a8109283430a03390219255fc5dd7c78bf30ce2b803ee18f",
+    "parent_asin": "B0B37WTM91",
+    "labels": [
+      [
+        "bass",
+        "positive"
+      ],
+      [
+        "connectivity",
+        "positive"
+      ],
+      [
+        "price",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "b3de55a27f44f1b44b19a50c732f75a1975364ae35b82ad93fe723f08c26ebb2",
+    "parent_asin": "B09DB8XK9Y",
+    "labels": [
+      [
+        "comfort",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "d8c9b6a81e51c868bcc1e574d8bafb11362b6c4896f33b935798a2dd52bc6a55",
+    "parent_asin": "B094ZNRZMD",
+    "labels": [
+      [
+        "price",
+        "positive"
+      ],
+      [
+        "comfort",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "6230511391b71310332d00431c5bf822fac802d334cfb61e374b44979b5fb034",
+    "parent_asin": "B0B6SQMZ4P",
+    "labels": [
+      [
+        "comfort",
+        "negative"
+      ],
+      [
+        "sound_quality",
+        "neutral"
+      ],
+      [
+        "price",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "6ec797e08fea223f26933bf59fef21b0c09908246d6e37cc44f8c1661d5f6f21",
+    "parent_asin": "B09Q376C6Z",
+    "labels": [
+      [
+        "sound_quality",
+        "positive"
+      ],
+      [
+        "noise_cancellation",
+        "positive"
+      ],
+      [
+        "comfort",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "d86a7f1245585561f06cbca5f3955ac03226f49d74867cba8490fbe1a7b7e01d",
+    "parent_asin": "B0BVLGGGBM",
+    "labels": [
+      [
+        "connectivity",
+        "negative"
+      ],
+      [
+        "microphone",
+        "negative"
+      ]
+    ]
+  },
+  {
+    "review_id": "09d0e47c551302fe599193eb5d1bd02a93e84efe5f7380e7e8c5ecc94fe23fa0",
+    "parent_asin": "B0B5FYNZSJ",
+    "labels": [
+      [
+        "connectivity",
+        "negative"
+      ],
+      [
+        "microphone",
+        "negative"
+      ],
+      [
+        "comfort",
+        "positive"
+      ]
+    ]
+  },
+  {
+    "review_id": "33f40be79819124ddb05b674c6b3fbbf8000a161b8406e290424300054f611a8",
+    "parent_asin": "B09KT4P3M1",
+    "labels": [
+      [
+        "design",
+        "negative"
+      ]
+    ]
+  }
+]

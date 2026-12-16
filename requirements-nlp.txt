@@ -1,0 +1,5 @@
+-r requirements.txt
+transformers>=4.48,<4.51
+sentence-transformers>=3.4,<4
+sentencepiece>=0.2,<1
+protobuf>=5,<7
