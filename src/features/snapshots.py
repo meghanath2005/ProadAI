@@ -123,12 +123,17 @@ def cosine_drift(recent: np.ndarray, historical: np.ndarray) -> float:
     return float(1 - np.clip(np.dot(a, b) / length, -1, 1)) if length else np.nan
 
 
-def chronological_splits(snapshots: pd.DataFrame) -> dict[str, pd.DataFrame]:
+def chronological_splits(snapshots: pd.DataFrame, recent_weeks: int = 0) -> dict[str, pd.DataFrame]:
     """Split distinct dates 55/15/15/15 and purge labels crossing the next boundary."""
     dates = pd.DatetimeIndex(snapshots["as_of"].unique()).sort_values()
     if len(dates) < 12:
         raise ValueError(f"Insufficient data: {len(dates)} eligible dates for four chronological splits.")
     train_end, validation_end, calibration_end = (dates[int(len(dates) * fraction)] for fraction in (.55, .70, .85))
+    if recent_weeks:
+        if recent_weeks < 6:
+            raise ValueError("Each holdout needs at least six weeks including the label embargo")
+        train_end, validation_end, calibration_end = (dates[-1] - pd.Timedelta(weeks=recent_weeks * k)
+                                                       + pd.Timedelta(days=1) for k in (3, 2, 1))
     bounds = (dates[0], train_end, validation_end, calibration_end, None)
     splits = {}
     for name, start, stop in zip(("train", "validation", "calibration", "test"), bounds, bounds[1:]):

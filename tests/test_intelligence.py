@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from src.api.main import create_app
 from src.explainability.shapley import product_factors
-from src.features.snapshots import build_snapshots
+from src.features.snapshots import build_snapshots, chronological_splits
 from src.nlp.aspects import analyze_aspects
 from src.preprocessing.reviews import clean_review, product_metadata
 from src.preprocessing.storage import store_sample
@@ -105,4 +105,17 @@ def test_api_products_blueprint_and_csv(tmp_path):
         overview = client.get("/overview").json()
         assert overview["high_risk_products"] == overview["forecast_products"] == 1
         assert overview["watchlist"] == [{"parent_asin": ASIN, "product_title": "Synthetic fixture headphones",
-                                          "reviews": 17, "probability": 0.51}]
+                                          "reviews": 17, "probability": 0.51,
+                                          "image": None, "market": "US", "as_of": None}]
+
+
+def test_recent_windows_keep_the_label_embargo():
+    dates = pd.date_range("2021-01-01", periods=120, freq="7D", tz="UTC")
+    frame = pd.DataFrame({"as_of": dates, "label_until": dates + pd.Timedelta(days=30),
+                          "target": np.arange(len(dates)) % 2})
+    splits = chronological_splits(frame, recent_weeks=10)
+    assert len(splits["test"]) == 10
+    assert splits["train"].as_of.max() > dates[-1] - pd.Timedelta(weeks=36)
+    parts = list(splits.values())
+    for earlier, later in zip(parts, parts[1:]):
+        assert earlier.label_until.max() < later.as_of.min()

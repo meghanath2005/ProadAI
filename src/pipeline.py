@@ -30,7 +30,7 @@ def dataset_fingerprint(reviews: pd.DataFrame) -> str:
 
 
 def run_nlp(data: Path, output: Path, annotations: Path, weights: Path, config: dict,
-            device: str = "cuda", annotation_reviews: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+            device: str = "cuda", annotation_reviews: Path | None = None, reuse: Path | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Persist aspect mentions, review vectors and discovered complaint clusters."""
     reviews = pd.read_parquet(data / "reviews.parquet")
     review_id = dataset_fingerprint(reviews)
@@ -55,8 +55,18 @@ def run_nlp(data: Path, output: Path, annotations: Path, weights: Path, config: 
                 evaluation_frame = None
         if evaluation_frame is None:
             metrics["baseline"] = {"status": "different_dataset", "covered_annotations": len(covered), "annotations": len(manual_ids)}
+    pending = reviews
+    if reuse:
+        with np.load(reuse / "embeddings.npz", allow_pickle=False) as previous:
+            cached = pd.DataFrame(previous["vectors"], index=previous["review_ids"])
+        pending = reviews[~reviews.review_id.isin(cached.index)]
+        if not has_deberta or not (weights_embed / "model.safetensors").is_file():
+            raise ValueError("Refresh requires both original pretrained checkpoints")
     if has_deberta:
-        aspects = analyze_aspects(reviews, weights_absa, batch_size=config["transformer_batch_size"], device=device)
+        aspects = analyze_aspects(pending, weights_absa, batch_size=config["transformer_batch_size"], device=device)
+        if reuse:
+            prior = pd.read_parquet(reuse / "aspects.parquet")
+            aspects = pd.concat([prior[prior.review_id.isin(reviews.review_id)], aspects], ignore_index=True)
         absa_method = "deberta_absa"
     else:
         aspects = analyze_aspects(reviews)
@@ -68,7 +78,9 @@ def run_nlp(data: Path, output: Path, annotations: Path, weights: Path, config: 
                 evaluation_frame, weights_absa, batch_size=config["transformer_batch_size"], device=device))
             metrics["deberta"] = evaluate_aspects(evaluation_aspects, annotations)
     encoder = ReviewEncoder(weights_embed if (weights_embed / "model.safetensors").is_file() else None, device=device)
-    embeddings = encoder.encode(reviews["review_text"].tolist(), batch_size=config["transformer_batch_size"])
+    embeddings = encoder.encode(pending["review_text"].tolist(), batch_size=config["transformer_batch_size"])
+    if reuse:
+        embeddings = pd.concat([cached, pd.DataFrame(embeddings, index=pending.review_id)]).loc[reviews.review_id].to_numpy()
     topics = complaint_topics(aspects, encoder, config["topic_count"], config["seed"], config.get("topic_sample_cap", 24000))
     aspects.to_parquet(data / "aspects.parquet", index=False)
     topics.to_parquet(data / "topics.parquet", index=False)
@@ -93,12 +105,14 @@ def run_forecasting(data: Path, models: Path, output: Path, config: dict, tracki
         embeddings = pd.DataFrame(artifacts["vectors"], index=artifacts["review_ids"])
     quality = json.loads((data / "quality.json").read_text(encoding="utf-8"))
     dataset_id = dataset_fingerprint(reviews)
+    if quality.get("uk_asins"):
+        reviews = reviews[~reviews.parent_asin.isin(quality["uk_asins"])]
     snapshots = build_snapshots(reviews, config, aspects=aspects, embeddings=embeddings)
     models.mkdir(parents=True, exist_ok=True)
     output.mkdir(parents=True, exist_ok=True)
     manifest = {"dataset_id": dataset_id, "eligible_snapshots": len(snapshots), "source_reviews": len(reviews)}
     try:
-        splits = chronological_splits(snapshots)
+        splits = chronological_splits(snapshots, config.get("recent_weeks", 0))
         if (quality["sample_kind"] != "local_files" or quality["review_scan_limit_reached"]
                 or quality["product_history_truncated"]):
             raise ValueError("30-day forecasts require product-complete review histories within the configured caps.")

@@ -51,7 +51,13 @@ def create_app(data: Path | None = None, models: Path | None = None, provider: s
     async def lifespan(application: FastAPI):
         processed = ROOT / "data" / "processed"
         mode = "production" if (processed / "production" / "reviews.duckdb").is_file() else "sample"
-        effective_data = data or Path(os.environ.get("PROADAI_DATA_DIR", processed / "production" if mode == "production" else processed))
+        active = IntelligenceService.load_json(ROOT / "models/active.json")
+        if active and data is None and models is None and not (os.getenv("PROADAI_DATA_DIR") or os.getenv("PROADAI_MODEL_DIR")):
+            mode = active["run"]
+            processed = processed / active.get("data", mode)
+        else:
+            processed = processed / mode if mode != "sample" else processed
+        effective_data = data or Path(os.environ.get("PROADAI_DATA_DIR", processed))
         effective_models = models or Path(os.environ.get("PROADAI_MODEL_DIR", ROOT / "models" / mode))
         chosen_provider = provider or os.environ.get("PROADAI_LLM_PROVIDER", "checklist")
         service = await run_in_threadpool(IntelligenceService, effective_data, effective_models, chosen_provider)
@@ -112,7 +118,9 @@ def create_app(data: Path | None = None, models: Path | None = None, provider: s
                 [instance.snapshots.index.tolist()])}
             stats["watchlist"] = sorted(
                 ({"parent_asin": key, "product_title": names[key], "probability": float(score),
-                  "reviews": int(count)} for key, score, count in zip(
+                  "reviews": int(count), "market": instance.market(key),
+                  "image": instance.images.get(key),
+                  "as_of": instance.snapshots.loc[key].get("as_of")} for key, score, count in zip(
                     instance.snapshots.index, probabilities, instance.snapshots["review_count_90d"], strict=True)),
                 key=lambda row: (-row["probability"], row["parent_asin"]))
         return stats
@@ -125,7 +133,8 @@ def create_app(data: Path | None = None, models: Path | None = None, provider: s
     @app.get("/products/{product_id}")
     def details(request: Request, product_id: str):
         instance, found = product(request, product_id)
-        return {**found, **instance.store.history(found["parent_asin"])}
+        key = found["parent_asin"]
+        return {**found, **instance.store.history(key), "market": instance.market(key), "image": instance.images.get(key)}
 
     @app.get("/products/{product_id}/reviews")
     def reviews(request: Request, product_id: str, limit: int = Query(30, ge=1, le=100), offset: int = Query(0, ge=0, le=10000)):

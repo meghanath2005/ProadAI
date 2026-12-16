@@ -17,7 +17,7 @@ RELEASE_NOTEBOOK = "03_build_release"
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--only", choices=(*NOTEBOOKS, RELEASE_NOTEBOOK))
+    parser.add_argument("--only", choices=(*NOTEBOOKS, RELEASE_NOTEBOOK, "04_refresh"))
     args = parser.parse_args()
     runtime = ROOT / ".runtime"
     kernels = runtime / "kernels"
@@ -43,7 +43,7 @@ def main() -> None:
     for name in (args.only,) if args.only else NOTEBOOKS:
         notebook = nbformat.read(ROOT / "notebooks" / f"{name}.ipynb", as_version=4)
         print(f"Executing {name}", flush=True)
-        client = NotebookClient(notebook, kernel_name="proadai", timeout=10800 if name == RELEASE_NOTEBOOK else 900,
+        client = NotebookClient(notebook, kernel_name="proadai", timeout=10800 if name in (RELEASE_NOTEBOOK, "04_refresh") else 900,
                                 resources={"metadata": {"path": str(ROOT)}})
         try:
             client.execute()

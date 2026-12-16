@@ -38,3 +38,11 @@ The overview ranks eligible products by calibrated 30-day risk and distinguishes
 2. Backtest on rolling time windows. Compare recall, top-decile precision and calibration against the current release before changing the alert threshold.
 3. Expand human review of generated reports with a second reviewer. Measure claim support separately from citation validity and flag unsupported recommendations.
 4. Add weekly risk changes and saved watchlists once consecutive dated forecasts are available.
+
+## Expanded release with product photos
+
+The active notebook 04 release contains 156,891 reviews across 810 products. The US archive supports 99 historical forecasts on September 11, 2023. A partial UK sample supports 35 exploratory estimates on July 30, 2024. Across both dated snapshots, 36 scores reach 50%. The separated market views show their respective cutoff dates. No verified 2025 or 2026 review-level histories were available from the checked sources.
+
+The final CUDA 12.8 run on the RTX 5070 Laptop GPU used 19,327 training snapshots through December 4, 2022. Validation selected calibrated logistic regression on review statistics. On 589 later US snapshots, average precision was 0.635, ROC AUC 0.737, recall 0.486 and Brier score 0.179. The test window changed, precluding a direct performance comparison with the initial release. The separate UK text classifier achieved macro F1 0.815 on product-held-out weak labels. The UK forecast transfer needs independent validation.
+
+Ten tests passed, with the optional synthetic CUDA integration test skipped. All four notebooks validated. Tested navigation through all five screens, the V8 selection and the UK market switch. Verified the cover and ASIN-linked product photos in the mobile browser. Next priority is a complete, authorized recent review feed with dated observations and stable product identifiers.

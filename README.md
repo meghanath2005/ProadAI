@@ -68,4 +68,21 @@ See [the technical case study](docs/case-study.md) for model design and evaluati
 
 Open **Overview** and choose a product from the ranked list. **View forecast** shows the historical cutoff and risk definition. **Explain forecast** computes the product’s SHAP waterfall. **AI report** opens the strategist for the selected product. Choose **Generate report** to retrieve evidence and create a downloadable report. Search by ASIN in Product Analysis for products outside the forecast cohort.
 
-The production snapshot uses September 2023 data. The high-risk count covers only eligible products. A missing forecast means insufficient evidence or an unavailable model. See [validation and planned improvements](PROGRESS.md#next-milestones).
+The refreshed watchlist separates the September 2023 US archive and July 2024 UK sample. The high-risk count covers only eligible products. A missing forecast means insufficient evidence or an unavailable model. See [validation and planned improvements](PROGRESS.md#next-milestones).
+
+## Expanded historical release
+
+After notebook 03 and the local DeBERTa and MiniLM checkpoints are available, run these commands from the repository root in the CUDA environment with the project dependencies on PYTHONPATH.
+
+```powershell
+python scripts/extract_recent.py
+python scripts/run_notebooks.py --only 04_refresh
+```
+
+Restart the API after publishing. The active release is selected by models/active.json. To rerun only forecasting, set PROADAI_REFRESH_CACHE to the existing processed refresh directory name. The [aggregate results](evaluation/refresh_summary.json) include the fitted model, time boundaries and GPU details.
+
+The US archive adds full histories for 76 recently active listings with B0B or B0C prefixes, at least 12 recent records and at most 250 total records. Selection by activity favors active listings, so results need not transfer to the broader catalog. The minimum for scoring remains 10 reviews in 90 days. The final three ten-week intervals are reserved for validation, calibration and testing with a 30-day label embargo at each boundary.
+
+The [Amazon UK earphone sample](https://www.kaggle.com/datasets/jankirathore/amazon-co-uk-earphone-review-data) contributes 5,194 reviews after filtering and deduplication. Day-level dates are represented at midnight UTC. The UK data supports a separate CUDA text classifier with star-derived weak labels. It lacks complete histories for forecast training. The UK watchlist applies the US model to sample observations, so scores are exploratory. Neither collection supports present-day claims.
+
+The cover is [a photograph by Creatopy on Unsplash](https://unsplash.com/photos/a-pair-of-white-headphones-sitting-on-top-of-a-table-eI4dUz-AjuA). Product photographs load from Amazon image URLs supplied with the US metadata where available. Missing photos are omitted.

@@ -1,5 +1,8 @@
 """Interactive headphone product intelligence dashboard."""
 
+import base64
+import re
+from pathlib import Path
 import json
 import os
 from html import escape
@@ -13,41 +16,49 @@ import streamlit as st
 st.set_page_config(page_title="Product Risk Intelligence", page_icon="🎧", layout="wide")
 
 API = os.environ.get("PROADAI_API_URL", "http://127.0.0.1:8000").rstrip("/")
-POSITIVE = "#54d6b8"
-NEGATIVE = "#ff8f91"
-NEUTRAL = "#8ba7cb"
+POSITIVE = "#267358"
+NEGATIVE = "#ae442d"
+NEUTRAL = "#607984"
 SECTIONS = ("Overview", "Product Analysis", "Predictive Analytics", "Product Comparison", "AI Product Strategist")
 SECTION_LABELS = {"preserve": "Features to preserve", "improve": "Engineering improvements", "avoid": "Failure modes to avoid",
                   "quality_check": "Quality assurance checklist"}
 
-st.html("""<style>
-.block-container {max-width:1210px;padding:3.7rem 4% 4rem}
-h1 {font-size:clamp(1.7rem,3vw,2.3rem)!important;letter-spacing:-.04em;padding-bottom:0!important}
-h3 {letter-spacing:-.025em}
-[data-testid="stCaptionContainer"],.muted {color:#a7b8ce;font-size:.86rem}
-[data-testid="stMetric"],.tile,.panel {border:1px solid #293952;border-radius:16px;background:#121f32;padding:18px}
-.brand,.line,.signal {display:flex;align-items:center;gap:10px}
-.brand {font-size:1.38rem;letter-spacing:-.04em;font-weight:750}
-.signal {gap:3px;background:#63e6c4;border-radius:10px;padding:7px 9px;height:36px}
-.signal i {background:#082128;width:3px;border-radius:4px}
-.kicker {color:#68dfc3;font-size:.72rem;text-transform:uppercase;font-weight:700;letter-spacing:.12em}
-.tiles {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.tile b {display:block;font-size:clamp(1.35rem,2.6vw,1.95rem);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
-.panel {background:linear-gradient(115deg,#14283c,#111d31);padding:22px}
-.line {justify-content:space-between}
-.track {height:7px;border-radius:6px;background:#2b3c55;overflow:hidden;margin:8px 0 14px}
-.track div {height:100%;border-radius:6px}
-.item {border-top:1px solid #2a3a50;padding-top:14px;margin-top:12px}
-.product {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:600}
-.score {font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-[data-testid="stSidebar"] [role="radiogroup"] label {padding:9px 12px;border-radius:9px;width:100%}
-[data-testid="stSidebar"] label:has(input:checked) {background:#1a3941;color:#7cf3d6}
-@media(max-width:760px){
-.tiles {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.tile,.panel {padding:14px}
-.block-container {padding-inline:1rem}
-}
-</style>""")
+HERE = Path(__file__).resolve().parent
+st.html(HERE / "style.css")
+COVER = base64.b64encode((HERE / "assets/headphones.jpg").read_bytes()).decode("ascii")
+
+
+@st.cache_data(ttl=86400, max_entries=200, show_spinner=False)
+def thumbnail(url):
+    if not url or not re.fullmatch(r"https://(?:m.media-amazon.com|images-na.ssl-images-amazon.com)/images/I/[a-zA-Z0-9+_.%-]+",url):
+        return ""
+    try:
+        with httpx.stream("GET", url, timeout=3) as response:
+            response.raise_for_status()
+            photo = bytearray()
+            for part in response.iter_bytes():
+                photo.extend(part)
+                if len(photo) > 1500000:
+                    return ""
+        if photo.startswith(bytes([255,216])):
+            return '<img alt="Product photograph" src="data:image/jpeg;base64,' + base64.b64encode(photo).decode() + '">'
+    except httpx.HTTPError:
+        pass
+    return ""
+
+
+def identity(details):
+    name = details["product_title"]
+    short = name.split(",")[0]
+    if len(short) < 9:
+        short = name
+    if len(short) > 65:
+        short = short[:65].rsplit(" ", 1)[0] + "…"
+    market = "UK sample" if details.get("market") == "UK" else "US archive"
+    st.html(f"""<div class="feature">{thumbnail(details.get("image"))}<div>
+       <div class="kicker">{market} &nbsp; / &nbsp; {escape(details["parent_asin"])}</div>
+       <div class="subject" title="{escape(name)}">{escape(short)}</div>
+       <div class="muted">★ {details['average_rating']:.2f} &nbsp; · &nbsp; {details['review_count']:,} reviews</div></div></div>""")
 
 
 def tiles(*items):
@@ -72,13 +83,15 @@ def risk_panel(prediction):
         st.info(prediction["reason"])
         return
     level = prediction["risk_level"]
-    color = {"high": NEGATIVE, "medium": "#ffd18c", "low": POSITIVE}[level]
+    color = {"high": NEGATIVE, "medium": "#98600f", "low": POSITIVE}[level]
     score = prediction["probability"]
     policy = get("/overview")["risk_policy"]
-    st.html(f"""<div class="panel"><div class="kicker">Historical forecast · {prediction['as_of'][:10]} UTC</div>
+    st.html(f"""<div class="panel"><div class="kicker">{prediction.get('market','US')} historical forecast · {prediction['as_of'][:10]} UTC</div>
         <div style="font-size:2.2rem;font-weight:700;color:{color}">{score:.1%}</div>
         {bar("30-day risk", level.title(), score, color)}
         <div class="muted">{prediction['reviews_90d']} reviews in 90 days · High risk starts at {policy['risk_threshold']:.0%}</div></div>""")
+    if prediction.get("market") == "UK":
+        st.caption("Exploratory estimate from sampled UK reviews. The risk model was calibrated on US histories.")
     st.caption(f"Risk means the next 30 days average at least {policy['rating_drop']} stars below the previous 90 days, "
                f"or at least {policy['negative_share']:.0%} of new ratings are 1–2 stars.")
 
@@ -97,9 +110,9 @@ def post(path: str, **kwargs):
 
 
 def chart(figure) -> None:
-    figure.update_layout(template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                         margin=dict(l=12, r=12, t=44, b=10), font_color="#edf4ff",
-                         xaxis_gridcolor="#253953", yaxis_gridcolor="#253953")
+    figure.update_layout(template="plotly_white", paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+                         margin=dict(l=12, r=12, t=44, b=10), font_color="#22362b",
+                         xaxis_gridcolor="#e9e5dc", yaxis_gridcolor="#e9e5dc")
     st.plotly_chart(figure, width="stretch", config={"displaylogo": False})
 
 
@@ -111,22 +124,34 @@ def title(value: str, description: str) -> None:
 def overview() -> None:
     info = get("/overview")
     date = info["data_as_of"][:10] if info["data_as_of"] else "unknown"
-    title("Portfolio overview", f"Headphones · Historical reviews through {date} UTC")
+    st.html(f"""<div class="hero"><div class="intro">
+        <div class="kicker">ProadAI &nbsp; / &nbsp; Listening report</div>
+        <div class="headline">Headphones<br>&amp; earbuds</div>
+        <p>Explore what listeners love, what goes wrong and which products deserve a closer look.</p></div>
+        <img alt="Cream over-ear headphones on a peach desk" src="data:image/jpeg;base64,{COVER}"></div>""")
     total = info["total_reviews"]
     count = info["forecast_products"]
     high = info["high_risk_products"]
-    tiles(("Reviews", f"{total:,}", "#edf4ff"), ("Products", info["total_products"], "#edf4ff"),
+    tiles(("Reviews", f"{total:,}", "#22362b"), ("Products", info["total_products"], "#22362b"),
           ("Avg. rating", f"{info['average_rating']:.2f} / 5" if total else "—", POSITIVE),
           ("High risk", f"{high} of {count}" if count else "—", NEGATIVE))
     rows = info["watchlist"]
     if rows:
-        st.subheader("Risk watchlist")
-        st.caption(f"{count} products have enough recent reviews. Ranked by 30-day risk.")
+        st.subheader("30-day risk watchlist")
+        markets = sorted({r.get("market","US") for r in rows}, reverse=True)
+        market = st.radio("Review collection", markets, horizontal=True, key="market",
+                  format_func=lambda k: "US archive" if k=="US" else "UK sample", label_visibility="collapsed")
+        rows = [r for r in rows if r.get("market","US") == market]
+        cutoff = (rows[0].get("as_of") or date)[:10]
+        st.caption(f"{len(rows)} products scored as of {cutoff} UTC · Historical estimates")
+        if market == "UK":
+            st.caption("Exploratory scores from a partial UK sample using a US-trained model.")
         threshold = info["risk_policy"]["risk_threshold"]
-        only_high = st.toggle(f"High risk only (≥ {threshold:.0%})", disabled=not high)
+        only_high = st.toggle(f"High risk only (≥ {threshold:.0%})", disabled=not any(r["probability"] >= threshold for r in rows), key=f"high-{market}")
         choices = {r["parent_asin"]: r for r in rows if not only_high or r["probability"] >= threshold}
         key = st.selectbox("Inspect a product", list(choices), format_func=lambda k:
                            f"{choices[k]['probability']:.1%} · {choices[k]['product_title'][:65]} · {k}")
+        identity(get(f"/products/{key}"))
         with st.container(horizontal=True):
             st.button("View forecast", type="primary", on_click=navigate, args=(SECTIONS[2], key))
             st.button("AI report", on_click=navigate, args=(SECTIONS[4], key))
@@ -136,9 +161,9 @@ def overview() -> None:
             lines = ""
             for r in list(choices.values())[:5]:
                 score = r["probability"]
-                tone = NEGATIVE if score >= threshold else "#ffd18c" if score >= info["risk_policy"]["medium_risk_threshold"] else POSITIVE
-                lines += (f'<div class="item"><div class="muted">{escape(r["parent_asin"])} · {r["reviews"]} reviews in 90 days</div>'
-                          + bar(r["product_title"], f"{score:.1%}", score, tone) + '</div>')
+                tone = NEGATIVE if score >= threshold else "#98600f" if score >= info["risk_policy"]["medium_risk_threshold"] else POSITIVE
+                lines += (f'<div class="item entry">{thumbnail(r.get("image"))}<div><div class="muted">{escape(r["parent_asin"])} · {r["reviews"]} reviews in 90 days</div>'
+                          + bar(r["product_title"], f"{score:.1%}", score, tone) + '</div></div>')
             st.html(f'<div class="panel"><div class="kicker">Highest predicted risk</div>{lines}</div>')
     else:
         st.info("No forecasts available for this collection.")
@@ -202,6 +227,7 @@ def analysis() -> None:
         product = product_picker()
         if product:
             details = get(f"/products/{product}")
+            identity(details)
             left, right = st.columns([2, 1])
             with left:
                 timeline(details)
@@ -226,6 +252,7 @@ def forecast() -> None:
     product = product_picker()
     if not product:
         return
+    identity(get(f"/products/{product}"))
     prediction = get(f"/products/{product}/prediction")
     if prediction["status"] == "ready":
         risk_panel(prediction)
@@ -290,7 +317,7 @@ def comparison() -> None:
         aspects = get(f"/products/{key}/sentiment")["aspects"]
         strengths = [entry["aspect"].replace("_", " ") for entry in aspects if entry["sentiment"] == "positive"][:3]
         complaints = [entry["aspect"].replace("_", " ") for entry in aspects if entry["sentiment"] == "negative"][:3]
-        rows.append({"Product": product["product_title"], "ASIN": key, "Reviews": product["review_count"],
+        rows.append({"Product": product["product_title"], "Market": product.get("market"), "As of": rating.get("as_of","")[:10], "ASIN": key, "Reviews": product["review_count"],
                      "Rating": product["average_rating"], "Strengths": ", ".join(strengths), "Complaints": ", ".join(complaints),
                      "30-day risk": f"{rating['probability']:.1%}" if rating["status"] == "ready" else "Unavailable"})
     st.dataframe(rows, width="stretch", hide_index=True)
@@ -304,8 +331,7 @@ def strategist() -> None:
     if not product:
         return
     details = get(f"/products/{product}")
-    st.subheader(details["product_title"])
-    st.caption(f"{details['average_rating']:.2f} / 5 stars · {details['review_count']:,} reviews · {product}")
+    identity(details)
     risk_panel(get(f"/products/{product}/prediction"))
     focus = st.text_input("Areas to prioritize", placeholder="Battery life, comfort or another product concern", max_chars=250)
     report_key = (product, focus.strip())
@@ -325,6 +351,8 @@ def strategist() -> None:
     markdown = [f"# {escape(details['product_title'])}", "", f"Average rating **{details['average_rating']:.2f} / 5** · {details['review_count']} reviews",
                 f"30-day risk **{prediction['probability']:.1%}** as of {prediction['as_of'][:10]} UTC" if prediction["status"] == "ready" else "Forecast unavailable",
                 f"Report method {report['method']}"]
+    if prediction.get("market") == "UK":
+        markdown.extend(["", "Exploratory estimate based on a partial UK sample using a US-trained model."])
     if report["limitation"]:
         markdown.extend(["", escape(report["limitation"])])
     for heading, key in (("Customer strengths", "strengths"), ("Customer complaints", "complaints")):
@@ -362,7 +390,7 @@ def strategist() -> None:
 with st.sidebar:
     st.html('<div class="brand"><div class="signal">' + ''.join(
         f'<i style="height:{h}px"></i>' for h in [7, 15, 22, 12, 6]) + '</div>ProadAI</div>')
-    st.caption("Headphone intelligence")
+    st.caption("Product intelligence")
     st.divider()
     page = st.radio("Workspace", SECTIONS, key="workspace", label_visibility="collapsed")
 

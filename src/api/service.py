@@ -33,6 +33,8 @@ class IntelligenceService:
         self.provider = None if provider == "checklist" else Generator(provider)
         self.config = json.loads((ROOT / "configs" / "production.json").read_text(encoding="utf-8"))
         self.quality = self.load_json(data / "quality.json") or {}
+        self.images = self.load_json(data / "images.json") or {}
+        self.uk_asins = set(self.quality.get("uk_asins", []))
         self.run = self.load_json(models / "manifest.json") or {}
         if (data / "embeddings.npz").is_file():
             self.index = ReviewIndex(data, url=os.environ.get("QDRANT_URL") or None, api_key=os.environ.get("QDRANT_API_KEY"))
@@ -55,6 +57,9 @@ class IntelligenceService:
         if self.index is not None:
             self.index.close()
 
+    def market(self, key):
+        return "UK" if key in self.uk_asins else "US"
+
     @lru_cache(maxsize=2048)
     def prediction(self, product_id: str) -> dict:
         if self.model is None:
@@ -65,6 +70,7 @@ class IntelligenceService:
         probability = float(self.model.predict(snapshot)[0])
         risk = "high" if probability >= self.config["risk_threshold"] else "medium" if probability >= self.config["medium_risk_threshold"] else "low"
         return {"status": "ready", "probability": probability, "risk_level": risk, "as_of": snapshot.iloc[0]["as_of"],
+                "market": self.market(product_id),
                 "horizon_days": self.config["label_horizon_days"], "model": self.model.name,
                 "reviews_90d": int(snapshot.iloc[0]["review_count_90d"])}
 

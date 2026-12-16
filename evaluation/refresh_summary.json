@@ -1,0 +1,106 @@
+{
+  "run": "20261216T122450642197Z",
+  "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+  "data": "20261216T122109902814Z",
+  "reviews": 156891,
+  "products": 810,
+  "us": 99,
+  "uk": 35,
+  "uk_reviews": 5194,
+  "high": 36,
+  "cutoffs": {
+    "UK": "2024-07-30 00:00:00+00:00",
+    "US": "2023-09-11 04:12:43.589000+00:00"
+  },
+  "model": "logistic_regression",
+  "forecast_evaluation_us": {
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "pytorch_cuda": "12.8",
+    "validation_average_precision": {
+      "heuristic": 0.5598437448767908,
+      "logistic_regression": 0.575033321517818,
+      "random_forest": 0.562976516931693,
+      "lightgbm": 0.5495788045284076,
+      "cuda_mlp": 0.5556127802443626
+    },
+    "selected_model": "logistic_regression",
+    "test_average_precision": 0.6350600780461311,
+    "test_pr_auc": 0.634155431884287,
+    "test_roc_auc": 0.7366534950265705,
+    "threshold": 0.5,
+    "test_precision": 0.6214285714285714,
+    "test_recall": 0.4860335195530726,
+    "test_f1": 0.5454545454545454,
+    "test_confusion_matrix": [
+      [
+        357,
+        53
+      ],
+      [
+        92,
+        87
+      ]
+    ],
+    "test_precision_at_top_10_percent": 0.8135593220338984,
+    "test_brier_score": 0.17897629422740619,
+    "splits": {
+      "train": {
+        "rows": 19327,
+        "positives": 7446,
+        "products": 350,
+        "first_snapshot": "2005-09-25T00:00:00+00:00",
+        "last_snapshot": "2022-12-04T00:00:00+00:00"
+      },
+      "validation": {
+        "rows": 358,
+        "positives": 112,
+        "products": 88,
+        "first_snapshot": "2023-01-15T00:00:00+00:00",
+        "last_snapshot": "2023-02-12T00:00:00+00:00"
+      },
+      "calibration": {
+        "rows": 338,
+        "positives": 138,
+        "products": 85,
+        "first_snapshot": "2023-03-26T00:00:00+00:00",
+        "last_snapshot": "2023-04-23T00:00:00+00:00"
+      },
+      "test": {
+        "rows": 589,
+        "positives": 179,
+        "products": 89,
+        "first_snapshot": "2023-06-04T00:00:00+00:00",
+        "last_snapshot": "2023-08-06T00:00:00+00:00"
+      }
+    },
+    "selected_feature_set": "review_stats"
+  },
+  "uk_text_weak_labels": {
+    "task": "Review-text classification using star ratings as weak labels",
+    "positive_class": "1\u20132 stars",
+    "other_class": "4\u20135 stars",
+    "sources": [
+      "https://www.kaggle.com/api/v1/datasets/download/jankirathore/amazon-co-uk-earphone-review-data"
+    ],
+    "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+    "pytorch_cuda": "12.8",
+    "train_reviews": 3844,
+    "test_reviews": 747,
+    "train_products": 65,
+    "test_products": 17,
+    "test_low_rating_reviews": 109,
+    "test_average_precision": 0.7245075508365466,
+    "test_macro_f1": 0.8154069298952458,
+    "test_low_rating_recall": 0.6880733944954128,
+    "confusion_matrix": [
+      [
+        603,
+        35
+      ],
+      [
+        34,
+        75
+      ]
+    ]
+  }
+}
